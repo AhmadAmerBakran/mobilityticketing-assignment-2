@@ -1,0 +1,31 @@
+name: MongoDB journey search
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  mongo:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lecture-5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start MongoDB
+        run: docker compose up -d --wait mongo
+      - name: Run lab scripts
+        run: |
+          set -euo pipefail
+          for script in validation search search_bug updates growth alternative; do
+            docker compose exec -T mongo mongosh --quiet --file /scripts/lecture05/reset.js
+            docker compose exec -T mongo mongosh --quiet --file "/scripts/lecture05/$script.js" | tee "$script.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lecture05-results
+          path: lecture-5/*.txt
+      - name: Stop MongoDB
+        if: always()
+        run: docker compose down -v
