@@ -95,3 +95,7 @@ Prediction before testing: after A commits, B gets 23505 and T-TWO has 1 reserva
 Executed sequence: A used BEGIN and SELECT lab09.book('repeat-A', 'passenger-A', 'T-TWO'); B began and called lab09.book('repeat-A', 'passenger-B', 'T-TWO') before A finished. B waited on transactionid. With A COMMIT, B returned 23505 and rolled back. With A ROLLBACK, B returned a booking ID and committed. Both final counts were 1 / 1.
 
 The suggestion was useful and the implementation passed, so no function change was necessary. The two distinct outcomes were verified through actual PostgreSQL transactions, not just the model's prediction. Other application failures, such as a network interruption after commit, still need integration-level testing.
+
+## Final function in the assignment
+
+The [assignment run](https://github.com/AhmadAmerBakran/mobilityticketing-assignment-2/actions/runs/46136477866) also tests two different request IDs directly against `sql/book.sql`. When A commits the last seat, B waits and receives P0001; when A rolls back, B waits and then succeeds. Both runs end with one reserved seat and one booking. A concurrent booking on T-OTHER succeeds without a lock wait. The single-session checks and the full concurrency suite also passed.

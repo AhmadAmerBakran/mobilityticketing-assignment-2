@@ -4,6 +4,8 @@
 
 The submitted commit is the full SHA supplied with the repository link in Moodle. After checking out that SHA, `git rev-parse HEAD` displays the exact revision under review. Follow the setup and reset commands in the [README](../README.md). The labs run separately; stop the containers before switching labs.
 
+The [assignment test results](results.md) link to the integration runs and include measured results for the assembled labs.
+
 ## Work and evidence
 
 | Topic | What to review |

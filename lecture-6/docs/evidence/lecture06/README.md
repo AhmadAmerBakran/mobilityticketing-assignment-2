@@ -121,4 +121,4 @@ When Redis was stopped, the search still found LAB05-T-OK through MongoDB. That 
 
 The timings are measurements from this CI runner, not fixed performance targets. The successful build and all test steps are visible in the linked workflow log.
 
-The assignment version extends the invalid-value and concurrent-batch checks. The cancellation update targets both copies of LAB05-T-OK in documents A and C. See the assignment workflow for the results of these checks.
+The assignment version extends the invalid-value and concurrent-batch checks. The cancellation update targets both copies of LAB05-T-OK in documents A and C. In the [28 November assignment run](https://github.com/AhmadAmerBakran/mobilityticketing-assignment-2/actions/runs/46135715761), all four invalid-value cases passed. The first concurrent batch made 10 MongoDB calls, and the second made none. The Redis outage fallback took 1876.4 ms; with both services stopped the search reported an error. After restart the search succeeded.

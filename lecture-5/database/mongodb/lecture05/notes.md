@@ -40,3 +40,7 @@ The original model keeps several departures in one journey document. It is conve
 `journey_search_by_trip` keeps one dated trip and stop pair per document. The search becomes a normal top-level filter, changing a departure is simpler, and document size stays predictable. It does create more documents, and duplication does not disappear completely because `LAB05-T-OK` still needs one document for Airport and another for Central.
 
 For the next step I would continue with `journey_search_by_trip`. For this workload the simpler query and bounded document size are more useful than grouping several departures into one document. The remaining duplication is visible and can be handled explicitly when a trip changes.
+
+## Assignment run, 28 November 2026
+
+The [MongoDB run](https://github.com/AhmadAmerBakran/mobilityticketing-assignment-2/actions/runs/46135715741) reproduced the six search cases and both validation errors (121). The array query matched A and B before the fix and only A afterward. Cancelling both copies matched and modified two documents; repeating it modified zero. Cancelling only A left the Central search returning LAB05-T-OK; repairing C made both searches empty. Rescheduling and the four-document price update also reproduced the recorded observations. The BSON sizes remained 12,307 and 123,007 bytes, and the alternative collection contained ten documents. All six model comparisons passed.
