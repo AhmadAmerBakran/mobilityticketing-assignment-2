@@ -37,7 +37,8 @@ def reset():
 
 
 def load(name):
-    sql = (ROOT / "sql" / "variants" / name).read_text()
+    path = ROOT / "sql" / "book.sql" if name == "book.sql" else ROOT / "sql" / "variants" / name
+    sql = path.read_text()
     with connect() as conn:
         conn.execute(sql)
 
@@ -188,6 +189,8 @@ def competing(name, commit_a, same_trip=True):
                 raise AssertionError("Overbooking was accepted")
             except psycopg.Error as err:
                 state = err.sqlstate
+                if name == "book.sql":
+                    assert state == "P0001", state
                 end(b, False)
         else:
             assert future.result(timeout=12)
@@ -332,7 +335,7 @@ def optimistic(trip, rollback_a=False):
 
 
 def repeat_request(commit_a=True, passenger_b="passenger-A", trip_b="T-TWO"):
-    load("07-idempotent.sql")
+    load("book.sql")
     reset()
     a, b = connect("replay-A"), connect("replay-B")
     try:
@@ -371,7 +374,7 @@ def repeat_request(commit_a=True, passenger_b="passenger-A", trip_b="T-TWO"):
 
 
 def final_checks():
-    load("07-idempotent.sql")
+    load("book.sql")
     reset()
     with connect() as c:
         first = book(c, "once", "passenger-A", "T-LAST")
@@ -401,7 +404,7 @@ def final_checks():
 
 
 def main():
-    load("07-idempotent.sql")
+    load("book.sql")
     unsafe("READ COMMITTED")
     unsafe("READ COMMITTED", increment=True)
     for variant in ["02-conditional.sql", "03-row-lock.sql", "04-table-lock.sql", "05-advisory-lock.sql", "06-optimistic.sql"]:
@@ -415,6 +418,9 @@ def main():
     optimistic("T-LAST", rollback_a=True)
     for level in ("REPEATABLE READ", "SERIALIZABLE"):
         unsafe(level)
+    for commit_a in (True, False):
+        competing("book.sql", commit_a)
+    competing("book.sql", True, same_trip=False)
     final_checks()
     repeat_request()
     repeat_request(commit_a=False)
